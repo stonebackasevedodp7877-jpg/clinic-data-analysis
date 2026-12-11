@@ -7,8 +7,8 @@
 #   STEP 3  answer 10 business questions in SQL  -> results/business_questions_output.txt
 #   STEP 4  time 4 slow queries, add indexes, time them again
 #                                                  -> results/benchmark_summary.md
-#   STEP 5  build the dashboard view and export it for Power BI
-#                                                  -> data/dashboard_appointments.csv
+#   STEP 5  build the dashboard view, export it, draw the dashboard
+#                                                  -> data/dashboard_appointments.csv, dashboard/dashboard.png
 #
 # Works on macOS (bash 3.2) and Linux. Needs: python3, MySQL 8.0.18+ server and
 # the mysql command-line client.
@@ -55,10 +55,15 @@ else
     echo "WARNING: answers differ before and after. Compare results/.answers_*.txt"; exit 1
 fi
 
-step "STEP 5  Dashboard data for Power BI"
+step "STEP 5  Dashboard"
 $MYSQL_CMD clinic_portfolio < sql/08_dashboard_view.sql > /dev/null
 python3 python/export_for_powerbi.py
+if python3 -c "import matplotlib" 2>/dev/null; then
+    python3 python/build_dashboard.py
+else
+    echo "Skipped dashboard/dashboard.png: run 'python3 -m pip install matplotlib', then 'python3 python/build_dashboard.py'."
+fi
 
 step "Done"
-echo "Next: open results/benchmark_summary.md and copy your timings into README.md,"
-echo "then build the dashboard from data/dashboard_appointments.csv (see dashboard/POWER_BI_BUILD.md)."
+echo "Your timings are in results/benchmark_summary.md."
+echo "For the Power BI version of the dashboard, see dashboard/POWER_BI_BUILD.md."
