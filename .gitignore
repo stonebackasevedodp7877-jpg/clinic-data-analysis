@@ -1,0 +1,11 @@
+# generated data: rebuild with python3 python/generate_data.py
+data/
+# scratch files from run_project.sh
+results/.answers_*.txt
+# secrets never go in the repo
+.env
+*.key
+.mylogin.cnf
+# Python / OS clutter
+__pycache__/
+.DS_Store
