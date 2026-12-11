@@ -17,8 +17,8 @@
 # so it never appears in this project):
 #     mysql_config_editor set --login-path=local --host=localhost --user=root --password
 #
-# Usage:  ./run_project.sh
-#         MYSQL_CMD="mysql -u root -p" ./run_project.sh     (asks for the password many times)
+# Usage:  bash run_project.sh
+#         MYSQL_CMD="mysql -u root -p" bash run_project.sh     (asks for the password many times)
 # =============================================================================
 set -euo pipefail
 

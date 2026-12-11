@@ -153,7 +153,7 @@ mysql_config_editor set --login-path=local --host=localhost --user=root --passwo
 
 # everything: generate data, build the database, answer the questions, time the queries,
 # and export the dashboard data (takes a few minutes)
-./run_project.sh
+bash run_project.sh
 ```
 
 Or step by step:
