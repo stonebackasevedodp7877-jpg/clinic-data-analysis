@@ -1,0 +1,18 @@
+===== P1: Front desk looks up a patient by last name and date of birth.
+-> Index lookup on patients using idx_patients_lastname_dob (LastName='Landry', DOB=DATE'1989-04-19')  (cost=1.06 rows=1) (actual time=0.0615..0.064 rows=1 loops=1)
+
+===== P2: Monthly visit and no-show counts for 2026 (rewritten as a date range).
+-> Sort: month_num  (actual time=244..244 rows=11 loops=1)
+    -> Table scan on <temporary>  (actual time=244..244 rows=11 loops=1)
+        -> Aggregate using temporary table  (actual time=244..244 rows=11 loops=1)
+            -> Filter: ((appointments.ApptDate >= DATE'2026-01-01') and (appointments.ApptDate < DATE'2027-01-01'))  (cost=102258 rows=496507) (actual time=0.191..133 rows=400501 loops=1)
+                -> Covering index range scan on appointments using idx_appt_date_status over ('2026-01-01' <= ApptDate < '2027-01-01')  (cost=102258 rows=496507) (actual time=0.188..87.3 rows=400501 loops=1)
+
+===== P3: One provider's schedule for one day, in time order.
+-> Index lookup on appointments using idx_appt_provider_date_time (ProviderID=14, ApptDate=DATE'2026-11-02')  (cost=15.4 rows=27) (actual time=0.184..0.19 rows=27 loops=1)
+
+===== P4: Unpaid bills grouped by how old they are (accounts receivable aging).
+-> Sort: age_bucket  (actual time=108..108 rows=4 loops=1)
+    -> Table scan on <temporary>  (actual time=108..108 rows=4 loops=1)
+        -> Aggregate using temporary table  (actual time=108..108 rows=4 loops=1)
+            -> Covering index lookup on billing using idx_billing_status_date_amount (PaymentStatus='Unpaid')  (cost=20244 rows=190164) (actual time=0.416..27.6 rows=96030 loops=1)

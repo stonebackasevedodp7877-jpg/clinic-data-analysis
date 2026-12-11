@@ -1,0 +1,22 @@
+===== P1: Front desk looks up a patient by last name and date of birth.
+-> Filter: ((patients.DOB = DATE'1989-04-19') and (patients.LastName = 'Landry'))  (cost=10091 rows=999) (actual time=0.147..32.8 rows=1 loops=1)
+    -> Table scan on patients  (cost=10091 rows=99871) (actual time=0.107..26.2 rows=100000 loops=1)
+
+===== P2: Monthly visit and no-show counts for 2026.
+-> Sort: month_num  (actual time=365..365 rows=11 loops=1)
+    -> Table scan on <temporary>  (actual time=365..365 rows=11 loops=1)
+        -> Aggregate using temporary table  (actual time=365..365 rows=11 loops=1)
+            -> Filter: (year(appointments.ApptDate) = 2026)  (cost=100367 rows=993015) (actual time=0.178..257 rows=400501 loops=1)
+                -> Table scan on appointments  (cost=100367 rows=993015) (actual time=0.176..188 rows=997375 loops=1)
+
+===== P3: One provider's schedule for one day, in time order.
+-> Sort: appointments.ApptTime, appointments.AppointmentID  (cost=3493 rows=29608) (actual time=37.2..37.2 rows=27 loops=1)
+    -> Filter: (appointments.ApptDate = DATE'2026-11-02')  (cost=3493 rows=29608) (actual time=1.82..37 rows=27 loops=1)
+        -> Index lookup on appointments using idx_appt_provider (ProviderID=14)  (cost=3493 rows=29608) (actual time=1.81..36.1 rows=16197 loops=1)
+
+===== P4: Unpaid bills grouped by how old they are (accounts receivable aging).
+-> Sort: age_bucket  (actual time=387..387 rows=4 loops=1)
+    -> Table scan on <temporary>  (actual time=387..387 rows=4 loops=1)
+        -> Aggregate using temporary table  (actual time=387..387 rows=4 loops=1)
+            -> Filter: (billing.PaymentStatus = 'Unpaid')  (cost=79130 rows=78513) (actual time=0.371..285 rows=96030 loops=1)
+                -> Table scan on billing  (cost=79130 rows=785127) (actual time=0.364..214 rows=787284 loops=1)
